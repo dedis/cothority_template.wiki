@@ -1,4 +1,4 @@
-# Cothority and SDA tutorial
+# Cothority and Onet tutorial
 
 Cothority is a framework for simulating and deploying decentralized and distributed
 cryptographic protocols.
@@ -62,7 +62,7 @@ are two files: `status.go` that defines the service and `api.go` that provides a
 API to be used by the client.
 
 We now look at the `status.go` file.
-When creating a service we must register it in the SDA framework in the `init`
+When creating a service we must register it in the Onet library in the `init`
 function by giving it a name and an instanciation function. Note that we can
 also define and register structs for messages sent through the network.
 When the node  is started (by the cothorityd app, remember ?) it will
@@ -76,38 +76,38 @@ type Request struct{}
 
 // Response is what the Status service will reply to clients.
 type Response struct {
-	Msg map[string]sda.Status
+	Msg map[string]onet.Status
 }
 
 func init() {
-	sda.RegisterNewService(ServiceName, newStatService)
+	onet.RegisterNewService(ServiceName, newStatService)
 	network.RegisterPacketType(&Request{})
 	network.RegisterPacketType(&Response{})
 }
 ```
 
 The instanciation function `newStatService` creates an instance of the `Stat`
-struct. It contains a ServiceProcessor which is the SDA component that handles
+struct. It contains a ServiceProcessor which is the Onet component that handles
 incoming messages, and registers the messages of type `Request` which are
 handled in the homonym function by returning the node status
-using a helper function from the SDA.
+using a helper function from the Onet.
 
 ```go
 // Stat is the service that returns the status reports of all services running on a server.
 type Stat struct {
-	*sda.ServiceProcessor
+	*onet.ServiceProcessor
 	path string
 }
 
 // Request treats external request to this service.
-func (st *Stat) Request(si *network.ServerIdentity, req *Request) (network.Body, error) {
+func (st *Stat) Request(req *Request) (network.Body, ClientError) {
 	return &Response{st.Context.ReportStatus()}, nil
 }
 
 // newStatService creates a new service that is built for Status
-func newStatService(c *sda.Context, path string) sda.Service {
+func newStatService(c *onet.Context, path string) onet.Service {
 	s := &Stat{
-		ServiceProcessor: sda.NewServiceProcessor(c),
+		ServiceProcessor: onet.NewServiceProcessor(c),
 		path:             path,
 	}
 	err := s.RegisterMessage(s.Request)
@@ -116,28 +116,18 @@ func newStatService(c *sda.Context, path string) sda.Service {
 }
 ```
 
-Finally we must define the NewProtocol
-function to conform to the service interface even if the status service does not
-use protocols.
-
-```go
-func (st *Stat) NewProtocol(tn *sda.TreeNodeInstance, conf *sda.GenericConfig) (sda.ProtocolInstance, error) {
-	return nil, nil
-}
-```
-
 The `api.go` file simply provides functions to the client app to communicate
 with the Cothority nodes. It does not use any of the code from the status service
-but uses the SDA frmaework helpers.
+but uses the Onet library helpers.
 
 ```go
 type Client struct {
-	*sda.Client
+	*onet.Client
 }
 
 // NewClient makes a new Client
 func NewClient() *Client {
-	return &Client{Client: sda.NewClient(ServiceName)}
+	return &Client{Client: onet.NewClient(ServiceName)}
 }
 
 // GetStatus Sends requests to all other members of network and creates client
@@ -145,7 +135,7 @@ func (c *Client) GetStatus(dst *network.ServerIdentity) (*Response, error) {
 	ServiceReq := &Request{}
 	// Send request to all entities in the network
 	reply, err := c.Send(dst, ServiceReq)
-	if e := sda.ErrMsg(reply, err); e != nil {
+	if e := onet.ErrMsg(reply, err); e != nil {
 		return nil, e
 	}
 	sr, ok := reply.Msg.(Response)
@@ -280,13 +270,7 @@ Reading From File
 The status app does not make use of protocols. However the Cothority project
 provides an example protocol to get familiar with the process of creating
 them. A detailed tutorial can be found
-[here](https://github.com/lbarman/prifi_dev/wiki/SDA:-Creating-a-New-Protocol).
-
-## Template
-
-The Cothority team provides a
-[template](https://github.com/dedis/cothority_template) app to easily start
-developing your own.
+[here](https://github.com/dedis/cothority_template/wiki/Creating-a-New-Protocol).
 
 # Thanks
 
