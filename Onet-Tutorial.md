@@ -1,45 +1,44 @@
 # Cothority and Onet tutorial
 
-Cothority is a framework for simulating and deploying decentralized and distributed
-cryptographic protocols.
+Onet is a library for simulating and deploying decentralized and distributed
+cryptographic protocols. It is used by the cothority-project and other, private projects.
 
+[Onet official repository](https://github.com/dedis/onet)
 [Cothority official repository](https://github.com/dedis/cothority)
 
 ## Terminology
 
-Cothority has many concepts and components which are descibed below:
+Onet has many concepts and components which are descibed below:
 
-- Server members of the Cothority are called Nodes. They are started by the
-Cothorityd app that is available in `app/cothorityd`.
-- Services are run by cothority nodes. They can keep a persistant state and
+- Server members of the Onet are called Nodes. They are started by the
+Cothority app from the cothority-repository.
+- Services are run by nodes. They can keep a persistant state and
 be restrted if the node crashes. The services can initiate or join protocols.
 - Protocols are an exchange of messages started by a service and joined by the
 others.
-- Apps are the end-user programs that communicate the the cothority
+- Apps are the end-user programs that communicate with the
 services to initiate actions (such as requesting node status for the status app).
 
-## Example: the status app
+## Example: the template app
 
-The status app is very simple and is a good starting point to enter the details
-of the framework.
+The template app is very simple and is a good starting point to enter the details
+of the library.
 
 ### The app
 
-First look at the `app/status/status.go` file. It defines a command-line interface
-that accepts a debug level and a path to the configuration file as arguments. The
-program then executes the `network` function which reads the configuration file
-containing the list of nodes to contact and then uses the status service's API
-to retrieve the status of the other nodes.
+First look at the `app.go` file in the base-directory of `cothority_template`. 
+It defines a command-line interface that accepts a debug level. There are two 
+commands:
+
+* `time` - measures the time needed to contact all nodes in a tree
+* `count` - returns how many requests have been made so far
+
+Both commands take as an argument the group-definition file that defines which nodes
+to contact.
 
 ```go
 func main() {
-	app := cli.NewApp()
-	app.Name = "Status"
-	app.Usage = "Get and print status of all servers of a file."
     ...
-	app.Action = func(c *cli.Context) error {
-		return network(c)
-	}
 }
 
 func network(c *cli.Context) error {
