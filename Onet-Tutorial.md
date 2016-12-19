@@ -24,6 +24,62 @@ services to initiate actions (such as requesting node status for the status app)
 The template app is very simple and is a good starting point to enter the details
 of the library.
 
+### The test
+
+As we do pre-test-driven development in DEDIS, we propose you start with writing the
+integration-test in a bash-file that reflects what you really want to do with the app.
+
+The beginning of the file holds definitions of variables, for testing out we propose
+you uncomment the following one to:
+
+```
+STATICDIR=test
+```
+
+This will create the app in a directory `test` and allow for changing the bash-
+file without having to recompile. Looking at `test.sh`, you see the `main`-function:
+
+```
+main(){
+    startTest
+    build
+    test Build
+    test Time
+    test Count
+    stopTest
+}
+```
+
+The most important lines here are the `test .*`-lines that indicate what tests
+to run. `test Build` first sets up the environment, then calls the function 
+`testBuild` and finally cleans up - mostly killing the `cothority`- and app-binary.
+If the app needs setup- and configuration-steps, those should be tested first,
+then the actual function.
+
+Here is a good place to think about your app and reflect how a user should interact
+with it. If it is difficult to write this integration-test for your app, probably
+a user will also have difficulties with your app. So keep it simple and clear!
+
+Let's look at the `testTime`-function:
+
+```
+testTime(){
+    testFail runTmpl time
+    testOK runTmpl time group.toml
+    testGrep Time runTmpl main group.toml
+}
+```
+
+First we check that the app fails when asked to report the `time` without a
+group.toml-file. `testFail` runs the command and checks that the exit-code is
+different from `0`. In BASH-language, an exit-code of `0` is `success`, which is
+different behaviour than in C, where `0` often means `false`.
+
+Then we check that the app runs when given a group.toml-file using `testOK`. 
+
+Finally we check that the binary returns a `Time`-string when asked about the
+time.
+
 ### The app
 
 First look at the `app.go` file in the base-directory of `cothority_template`. 
@@ -36,119 +92,159 @@ commands:
 Both commands take as an argument the group-definition file that defines which nodes
 to contact.
 
+We use [Cli](https://github.com/urfave/cli) to define the different commands. 
+In this template, a standard-flag of `-d` is added that takes a debug-level 
+to change the output of our app during debugging. If you need more commands, 
+you can simply add more of the `Name`/`Action`. More options are available on
+the https://github.com/urfave/cli github.
+
 ```go
 func main() {
-    ...
-}
-
-func network(c *cli.Context) error {
-	groupToml := c.GlobalString("g")
-	el, err := readGroup(groupToml)
-	cl := status.NewClient()
-	for i := 0; i < len(el.List); i++ {
-		sr, _ := cl.GetStatus(el.List[i])
-        // printConn prints server Status on stdout
-		printConn(sr)
+	app := cli.NewApp()
+	...
+	app.Commands = []cli.Command{
+		{
+			Name:      "time",
+			Action:    cmdTime,
+		},
+		{
+			Name:      "counter",
+			Action:    cmdCounter,
+		},
 	}
+	...
+	app.Run(os.Args)
+}
+```
+
+#### The command
+
+The `cmdTime` and `cmdCounter` are very similar, so let's look at one, the `cmdTime`:
+
+```
+// Returns the time needed to contact all nodes.
+func cmdTime(c *cli.Context) error {
+	log.Info("Time command")
+	roster := readGroup(c)
+	client := template.NewClient()
+	resp, err := client.Clock(roster)
+	if err != nil {
+		log.Fatal("When asking the time:", err)
+	}
+	log.Infof("Children: %d - Time spent: %f", resp.Children, resp.Time)
 	return nil
 }
 ```
 
+
 ### The service
 
-The code of the status service is located in the `services/status` folder. There
-are two files: `status.go` that defines the service and `api.go` that provides an
+The code of the time service is located in the `services` folder. There
+are two files: `service.go` that defines the service and `api.go` that provides an
 API to be used by the client.
 
-We now look at the `status.go` file.
+We now look at the `service.go` file.
 When creating a service we must register it in the Onet library in the `init`
-function by giving it a name and an instanciation function. Note that we can
+function by giving it a name and an instantiation function. Note that we can
 also define and register structs for messages sent through the network.
 When the node  is started (by the cothorityd app, remember ?) it will
 automatically launch the service.
 
 ```go
-const ServiceName = "Status"
-
-// Request is what the Status service is expected to receive from clients.
-type Request struct{}
-
-// Response is what the Status service will reply to clients.
-type Response struct {
-	Msg map[string]onet.Status
-}
+// Name is the name to refer to the Template service from another
+// package.
+const Name = "Template"
 
 func init() {
-	onet.RegisterNewService(ServiceName, newStatService)
-	network.RegisterPacketType(&Request{})
-	network.RegisterPacketType(&Response{})
+	onet.RegisterNewService(Name, newService)
+}
+
+// Service is our template-service
+type Service struct {
+	// We need to embed the ServiceProcessor, so that incoming messages
+	// are correctly handled.
+	*onet.ServiceProcessor
+	path string
+	// Count holds the number of calls to 'ClockRequest'
+	Count int
 }
 ```
 
-The instanciation function `newStatService` creates an instance of the `Stat`
+The instanciation function `newService` creates an instance of the `Service`
 struct. It contains a ServiceProcessor which is the Onet component that handles
-incoming messages, and registers the messages of type `Request` which are
-handled in the homonym function by returning the node status
-using a helper function from the Onet.
+incoming messages, and registers the messages of type `ClockRequest` and
+`CountRequest` which are handled in the homonym function by returning the time spent
+and counter using helper function from the Onet.
 
 ```go
-// Stat is the service that returns the status reports of all services running on a server.
-type Stat struct {
-	*onet.ServiceProcessor
-	path string
+// ClockRequest starts a template-protocol and returns the run-time.
+func (s *Service) ClockRequest(req *ClockRequest) (network.Body, onet.ClientError) {
+	s.Count++
+	tree := req.Roster.GenerateBinaryTree()
+	pi, err := s.CreateProtocolOnet(template.Name, tree)
+	if err != nil {
+		return nil, onet.NewClientError(err)
+	}
+	start := time.Now()
+	pi.Start()
+	resp := &ClockResponse{
+		Children: <-pi.(*template.ProtocolTemplate).ChildCount,
+	}
+	resp.Time = time.Now().Sub(start).Seconds()
+	return resp, nil
 }
 
-// Request treats external request to this service.
-func (st *Stat) Request(req *Request) (network.Body, ClientError) {
-	return &Response{st.Context.ReportStatus()}, nil
+// CountRequest returns the number of instantiations of the protocol.
+func (s *Service) CountRequest(req *CountRequest) (network.Body, onet.ClientError) {
+	return &CountResponse{s.Count}, nil
 }
 
-// newStatService creates a new service that is built for Status
-func newStatService(c *onet.Context, path string) onet.Service {
-	s := &Stat{
+// newTemplate receives the context and a path where it can write its
+// configuration, if desired. As we don't know when the service will exit,
+// we need to save the configuration on our own from time to time.
+func newService(c *onet.Context, path string) onet.Service {
+	s := &Service{
 		ServiceProcessor: onet.NewServiceProcessor(c),
 		path:             path,
 	}
-	err := s.RegisterMessage(s.Request)
-    ...
+	if err := s.RegisterHandlers(s.ClockRequest, s.CountRequest); err != nil {
+		log.ErrFatal(err, "Couldn't register messages")
+	}
 	return s
 }
 ```
 
 The `api.go` file simply provides functions to the client app to communicate
-with the Cothority nodes. It does not use any of the code from the status service
+with the Cothority nodes. It does not use any of the code from the template service
 but uses the Onet library helpers.
 
-```go
-type Client struct {
-	*onet.Client
-}
+One important thing to note is the fact that usually the API will be called
+from a binary that is different from the service. So the API does not have
+direct access to the service-variables, but only through the `SendProtobuf`
+method from Onet:
 
-// NewClient makes a new Client
-func NewClient() *Client {
-	return &Client{Client: onet.NewClient(ServiceName)}
-}
-
-// GetStatus Sends requests to all other members of network and creates client
-func (c *Client) GetStatus(dst *network.ServerIdentity) (*Response, error) {
-	ServiceReq := &Request{}
-	// Send request to all entities in the network
-	reply, err := c.Send(dst, ServiceReq)
-	if e := onet.ErrMsg(reply, err); e != nil {
-		return nil, e
+```
+// Clock will return the time in seconds it took to run the protocol.
+func (c *Client) Clock(r *onet.Roster) (*ClockResponse, onet.ClientError) {
+	dst := r.RandomServerIdentity()
+	log.Lvl4("Sending message to", dst)
+	reply := &CountResponse{}
+	err := c.SendProtobuf(dst, &ClockRequest{r}, reply)
+	if err != nil {
+		return time.Duration(0), err
 	}
-	sr, ok := reply.Msg.(Response)
-	if !ok {
-		return nil, errors.New("Wrong return type")
-	}
-	return &sr, nil
+	return reply, nil
 }
 ```
 
+This api-handler takes a random-identity from the given roster (which is a list
+of server-identities), then sends a `ClockRequest` to it. The reply is given as
+an argument to `SendProtobuf`, so that it can be correctly unmarshaled by Onet
+and returned.
+
 ### Running it
 
-The easiest way to run the status app is to use the `test_status.sh` script in
-the `app` folder.
+The easiest way to run the status app is to use the `test.sh` script.
 
 However we will describe how to do it manually to familiarize with the different
 components of Cothority.
