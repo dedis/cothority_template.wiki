@@ -244,121 +244,56 @@ and returned.
 
 ### Running it
 
-The easiest way to run the status app is to use the `test.sh` script.
+The easiest way to run the status app is to use the `test.sh` script. This script
+takes care of incorporating our service and protocol into a `cothority`-skeleton
+so that it will be run and can be contacted from the outside.
 
-However we will describe how to do it manually to familiarize with the different
-components of Cothority.
-
-First we will create and run a few Cothority nodes. To do so download the
-cothorityd app:
-
-```bash
-go get -u github.com/dedis/cothority/app/cothorityd
-```
-
-To run it type
-
-```bash
-$GOPATH/bin/cothorityd
-```
-
-or simply `cothorityd` if `$GOPATH/bin` is in your `PATH` (assumed from here for
-  simplicity).
-
-Let us now create the configuration files for three Cothority nodes. Create a
-folder somewhere on your disk to contian the files, for example
-`/home/user/cothority`. Now run
-
-```bash
-cothorityd setup
-```
-
-to interactively configure a node. Do it three times with a different port and
-a different subfolder for each node, for example
+To see how this works, you can uncomment the `#STATICDIR=test` and run `./test.sh`
+once. This will create a directory `test`. Type the following to change into that
+directory and see its contents:
 
 ```
-127.0.0.1:6789
-127.0.0.1:6790
-127.0.0.1:6791
+cd test
+ls
 ```
 
-as addresses and
+You see that the `test.sh`-script created a `cothority`-binary that can be run
+to offer the service we just wrote. For simulations, three conodes are
+defined in `co1`, `co2`, `co3` and their respective definition in `co1/config.toml`
+and the usable `co1/group.toml`-file. The `test.sh`-script automatically generates
+a `group.toml` containing the first two conodes. It looks something like:
 
 ```
-/home/user/cothority/node1
-/home/user/cothority/node2
-/home/user/cothority/node3
-```
-
-as config folders. We can now create a node list by concatenating the content
-of the `group.toml` file in each node's config directory. This gives something
-similar (the public keys are different) to
-
-```
-Description = "Description of your cothority roster"
-
 [[servers]]
-  Addresses = ["127.0.0.1:6789"]
-  Public = "FE5TAbqvBF4FkNu15Uuw72CGTgZEA8oSgQm11yi/cpo="
-  Description = "Description of your server"
-
+  Address = "tcp://127.0.0.1:2002"
+  Public = "wxbIMiZ6eOdpYjL8K5xAwVQlCXGPvVYAsc5v8sWlxtI="
+  Description = "New Cothority 1"
 [[servers]]
-  Addresses = ["127.0.0.1:6790"]
-  Public = "9b4bw2wu8FhmFBQIwF7x+BtD8OAbZ8PCNy2jiiD7+nw="
-  Description = "Description of your server"
-
-[[servers]]
-  Addresses = ["127.0.0.1:6791"]
-  Public = "xyMFKM4kiyLqYqfU6o5ZvSix/kmL447KXaQ8nwsp8ts="
-  Description = "Description of your server"
+  Address = "tcp://127.0.0.1:2004"
+  Public = "dUKrAmIqz8WcDW5MRLf4+iVcKPl45hq1MdjBQiV/mok="
+  Description = "New Cothority 2"
 ```
 
-Save this list in a file called `group.toml` in the `app/status` folder.
-It will be read by the status app to reach the nodes.
-
-We are now ready to start the cothority nodes ! To do so run
+The public keys will differ in your case. If you want to run the cothorities
+manaully, you will have to give the correct configuration, like:
 
 ```
-cothorityd -c /home/user/cothority/node1
-cothorityd -c /home/user/cothority/node2
-cothorityd -c /home/user/cothority/node3
+./cothority -c co1/config.toml -d 3
 ```
 
-Finally we are able to run the status client from the `app/status` folder:
+Here `-d 3` is added for debugging-output. In a second window, run
 
 ```
-go run status.go
+./cothority -c co2/config.toml -d 3
 ```
 
-which should produce an output similar to
+To run a request, in a third window, type:
 
 ```
-Reading From File
-[Available_Services: CoSi,Guard,Identity,Skipchain,Status
- Connections: 127.0.0.1:49800
-127.0.0.1:49812
- Host: 127.0.0.1:6789
- Packets_Received: 206
- Packets_Sent: 168
- Total: 2
-]
-[Available_Services: CoSi,Guard,Identity,Skipchain,Status
- Connections: 127.0.0.1:47396
-127.0.0.1:47384
- Host: 127.0.0.1:6790
- Packets_Received: 206
- Packets_Sent: 168
- Total: 2
-]
-[Available_Services: CoSi,Guard,Identity,Skipchain,Status
- Connections: 127.0.0.1:33826
-127.0.0.1:33836
- Host: 127.0.0.1:6791
- Packets_Received: 206
- Packets_Sent: 168
- Total: 2
-]
+./cothority_template time group.toml
 ```
+
+And it will output the time needed to contact all nodes.
 
 ## Example: the example protocol
 
@@ -367,6 +302,6 @@ provides an example protocol to get familiar with the process of creating
 them. A detailed tutorial can be found
 [here](https://github.com/dedis/cothority_template/wiki/Creating-a-New-Protocol).
 
-# Thanks
+# Copyright notice
 
-Big thanks to Matthieu Girod for writing this text
+This text is based on a first version written by Matthieu Girod - thank you very much!
