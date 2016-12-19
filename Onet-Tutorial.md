@@ -8,12 +8,12 @@ cryptographic protocols. It is used by the cothority-project and other, private 
 
 ## Terminology
 
-Onet has many concepts and components which are descibed below:
+Onet has many concepts and components which are described below:
 
 - Server members of the Onet are called Nodes. They are started by the
 Cothority app from the cothority-repository.
 - Services are run by nodes. They can keep a persistant state and
-be restrted if the node crashes. The services can initiate or join protocols.
+be restarted if the node crashes. The services can initiate or join protocols.
 - Protocols are an exchange of messages started by a service and joined by the
 others.
 - Apps are the end-user programs that communicate with the
@@ -147,7 +147,7 @@ We now look at the `service.go` file.
 When creating a service we must register it in the Onet library in the `init`
 function by giving it a name and an instantiation function. Note that we can
 also define and register structs for messages sent through the network.
-When the node  is started (by the cothorityd app, remember ?) it will
+When the node is started (by the `cothority` app, remember ?) it will
 automatically launch the service.
 
 ```go
@@ -170,7 +170,7 @@ type Service struct {
 }
 ```
 
-The instanciation function `newService` creates an instance of the `Service`
+The instantiation function `newService` creates an instance of the `Service`
 struct. It contains a ServiceProcessor which is the Onet component that handles
 incoming messages, and registers the messages of type `ClockRequest` and
 `CountRequest` which are handled in the homonym function by returning the time spent
@@ -275,7 +275,7 @@ a `group.toml` containing the first two conodes. It looks something like:
 ```
 
 The public keys will differ in your case. If you want to run the cothorities
-manaully, you will have to give the correct configuration, like:
+manually, you will have to give the correct configuration, like:
 
 ```
 ./cothority -c co1/config.toml -d 3
