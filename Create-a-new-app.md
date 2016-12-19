@@ -1,25 +1,3 @@
-# Creating a new app
-
-To build a new app for the SDA framework, you can clone 
-[cothority_template](https://github.com/dedis/cothority_template) into your own folder. To give it a new
-name, the most simple way is to use the github-import-function: https://github.com/new/import -
-then give https://github.com/dedis/cothority_template as the 'old repository URL' and
-enter a new name, here we do a `my_new_app`. Once it's imported, you can clone it
-to your computer:
-
-```
-mkdir -p $GOPATH/src/github/my_github_login
-cd $GOPATH/src/github/my_github_login
-git clone https://github.com/my_github_login my_new_app
-cd my_new_app
-./adjust_paths
-git commit -am "cloned from DEDIS"
-git push
-```
-
-The SDA protocol for the PriFi project is located in this repository and not in the Cothority repository. It is now in the `prifi-sda-wrapper` folder and will be ported in `sda/protocols` with some moifications to be able to run it from a service instead of a simulation.
-
-For the example protocol `ExampleHandlers`, there is a folder `handlers` in the Cothority repository which contains the files `example.go` and `simulation.go` as well as some additional files called `example_test.go`, `struct.go`, and `doc.go`. Every file in the folder starts with the header `package handler` and includes `"github.com/dedis/cothority/sda"`.
 
 ## Protocol
 
