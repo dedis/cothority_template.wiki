@@ -12,7 +12,11 @@ Our documentation is split in three parts:
 
 Privacy preserving, decentralized, distributed, blockchain-related, and lots of other buzzwords are covered with our Cothority-framework. Different projects are done using our framework in EPFL and other Universities. Here is some overview of what you can do and what not.
 
-* [[ONet Tutorial]] introduces the main principles of the SDA/Cothority
+* Tutorial - a tutorial for protocols, services and app.
+  * [[Principles and start]] - the main principles of ONet and how to start a new repository
+  * [[Protocols]] - what is in a protocol and how to simulate it
+  * [[Service]] - the basics of a service
+  * [[Apps]] - how to create an app for your service
 * [[Create a new protocol]] is a step-by-step guide how to create a new protocol.
 * [[SDAArchitecture]] gives you a broad overview of how the different parts work together
 * [[CothorityTemplate]] explains a very simple protocol/service/app that can be used as a template for further work
