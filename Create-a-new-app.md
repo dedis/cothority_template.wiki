@@ -1,6 +1,21 @@
-# Creating a new protocol
+# Creating a new app
 
-To build a new protocol for the SDA framework, create a new folder in `"github.com/dedis/cothority/protocols"` with two files: one for the protocol, and one for the simulation of the protocol. You may include additional files for testing, handlers, structs, etc.
+To build a new app for the SDA framework, you can clone 
+[cothority_template](https://github.com/dedis/cothority_template) into your own folder. To give it a new
+name, the most simple way is to use the github-import-function: https://github.com/new/import -
+then give https://github.com/dedis/cothority_template as the 'old repository URL' and
+enter a new name, here we do a `my_new_app`. Once it's imported, you can clone it
+to your computer:
+
+```
+mkdir -p $GOPATH/src/github/my_github_login
+cd $GOPATH/src/github/my_github_login
+git clone https://github.com/my_github_login my_new_app
+cd my_new_app
+./adjust_paths
+git commit -am "cloned from DEDIS"
+git push
+```
 
 The SDA protocol for the PriFi project is located in this repository and not in the Cothority repository. It is now in the `prifi-sda-wrapper` folder and will be ported in `sda/protocols` with some moifications to be able to run it from a service instead of a simulation.
 
