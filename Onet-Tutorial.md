@@ -248,7 +248,7 @@ The easiest way to run the status app is to use the `test.sh` script. This scrip
 takes care of incorporating our service and protocol into a `cothority`-skeleton
 so that it will be run and can be contacted from the outside.
 
-To see how this works, you can uncomment the `#STATICDIR=test` and run `./test.sh`
+To see how this works, uncomment the `#STATICDIR=test` and run `./test.sh`
 once. This will create a directory `test`. Type the following to change into that
 directory and see its contents:
 
