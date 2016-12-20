@@ -275,13 +275,6 @@ To run a request, in a third window, type:
 
 And it will output the time needed to contact all nodes.
 
-## Example: the example protocol
-
-The status app does not make use of protocols. However the Cothority project
-provides an example protocol to get familiar with the process of creating
-them. A detailed tutorial can be found
-[here](https://github.com/dedis/cothority_template/wiki/Creating-a-New-Protocol).
-
 # Copyright notice
 
 This text is based on a first version written by Matthieu Girod - thank you very much!
