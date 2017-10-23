@@ -21,3 +21,4 @@ Privacy preserving, decentralized, distributed, blockchain-related, and lots of 
 * [[NewRepository]] - explanation how to use github to start your new app
 * [[CoSiExample]] shows you how the ideas of a paper have been implemented
 * [[Coding|https://github.com/dedis/Coding]] technical aspects of programming in Cothority
+* [[Intercepting messages]] how to test a protocol by intercepting and eventually dropping messages
