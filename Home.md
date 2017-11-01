@@ -5,10 +5,10 @@ The project offers a framework for research, simulation and deployment of crypto
 Our documentation is split in three parts: 
 
 * **Users**, when all you want is to use one of our services, then you can go to [Cothority](https://github.com/dedis/cothority/wiki), as this holds all available apps so far.
-* **PhD**, for those of you who have an idea and want to implement it using Onet, here you find tutorials and HOWTOs.
+* **Students**, for those of you who have an idea and want to implement it using Onet, here you find tutorials and HOWTOs.
 * **Developer**, hard-core hackers that want to make our code even better and faster. You can go to [Onet](https://github.com/dedis/onet/wiki)
 
-## PhD students
+## Students
 
 Privacy preserving, decentralized, distributed, blockchain-related, and lots of other buzzwords are covered with our Cothority-framework. Different projects are done using our framework in EPFL and other Universities. Here is some overview of what you can do and what not.
 
