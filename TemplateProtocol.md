@@ -1,46 +1,34 @@
-The SDA protocol for the PriFi project is located in this repository and not in the Cothority repository. It is now in the `prifi-sda-wrapper` folder and will be ported in `sda/protocols` with some moifications to be able to run it from a service instead of a simulation.
-
-For the example protocol `ExampleHandlers`, there is a folder `handlers` in the Cothority repository which contains the files `example.go` and `simulation.go` as well as some additional files called `example_test.go`, `struct.go`, and `doc.go`. Every file in the folder starts with the header `package handler` and includes `"github.com/dedis/cothority/sda"`.
-
+In the [protocol](https://github.com/dedis/cothority_template/tree/master/protocol) directory, you will find the implementation of a toy protocol where nodes work together to count how many instances of the protocol there are. It demonstrates how to send messages and how to handle incoming messages.
 
 ## Protocol
 
-First, register the protocol's name and initializing function with SDA in the `init` function:
+To implement a new protocol, you must register the kinds of messages it passes, and also the protocol itself:
 
 ```go
 func init() {
-
-    ...
-    sda.ProtocolRegisterName("ExampleHandlers", NewExampleHandlers)
+	network.RegisterMessage(Announce{})
+	network.RegisterMessage(Reply{})
+	onet.GlobalProtocolRegister(Name, NewProtocol)
 }
 ```
 
-Then, define a main protocol struct that implements the `sda.TreeNodeInstance` interface:
+The messages are defined in the file **struct.go**. For each message, you need to define the message itself, and the message as it will arrive to you from the cothority server.
+
+After registering, define a struct that implements the [onet.ProtocolInstance](https://godoc.org/github.com/dedis/onet#ProtocolInstance) interface:
 
 ```go
-type ProtocolExampleHandlers struct {
-
-  *sda.TreeNodeInstance
+type TemplateProtocol struct {
+  *onet.TreeNodeInstance
   ...
 }
+
+// Check that *TemplateProtocol implements onet.ProtocolInstance
+var _ onet.ProtocolInstance = (*TemplateProtocol)(nil)
 ```
 
-Next, define the function that generates a new protocol instance. In this function, you may also register channels and handlers and set up nodes.
+Next, define the function that generates a new protocol instance. Using the newly created onet.ProtocolInstance, you can call RegisterHandler in order to register handlers for each of the message types. Later, the server will choose the correct handler to call based on which message type arrives.
 
-```go
-func NewExampleHandlers(n *sda.TreeNodeInstance) (sda.ProtocolInstance, error) {
-
-    ExampleHandlers := &ProtocolExampleHandlers{
-        TreeNodeInstance: n,
-        ...
-    }
-
-    ...
-    return ExampleHandlers, nil
-}
-```
-
-You may also include the `Setup` function and any other functions necessary for the protocol.
+Any state that is needed by the protocol (for example, the ChildCount channel) should be initialized here.
 
 Finally, define the `Start` function that will initiate the protocol instance:
 
@@ -50,65 +38,17 @@ func (p *ProtocolExampleHandlers) Start() error {...}
 
 ## Simulation
 
-The structure of the simulation file is quite similar to that of the protocol file.
+The structure of the [simulation](https://github.com/dedis/cothority_template/tree/master/simulation) directory is quite similar to that of the protocol directory. You must make a struct that implements the [onet.Simulation](https://godoc.org/github.com/dedis/onet#Simulation) interface.
 
-First, register the protocol simulation with SDA in the `init` function:
+You will need to implement the `Setup` function to return the `*onet.SimulationConfig` instance and to create a roster and a tree.
 
-```go
-func init() {
-    sda.SimulationRegister("ExampleHandlers", NewSimulation)
-}
-```
-
-Define a simulation struct that implements `sda.Simulation`:
-
-```go
-type Simulation struct {
-    sda.SimulationBFTree
-}
-```
-
-Define the function that initializes the simulation instance and registers its configuration:
-
-```go
-func NewSimulation(config string) (sda.Simulation, error) {
-    es := &Simulation{}
-    _, err := toml.Decode(config, es)
-    if err != nil {
-        return nil, err
-    }
-    return es, nil
-}
-```
-
-Implement the `Setup` function to initialize the `sda.SimulationConfig` instance and to create a roster and a tree:
-
-```go
-func (e *Simulation) Setup(dir string, hosts []string) (*sda.SimulationConfig, error) {
-    sc := &sda.SimulationConfig{}
-    e.CreateRoster(sc, hosts, 2000)
-    err := e.CreateTree(sc)
-    if err != nil {
-        return nil, err
-    }
-    return sc, nil
-}
-```
-
-Finally, implement the `Run` function to create the SDA protocol:
-
-```go
-func (e *Simulation) Run(config *sda.SimulationConfig) error {
-    ...
-    p, err := config.Overlay.CreateProtocolSDA("ExampleHandlers", config.Tree)
-    ...
-}
-```
+Finally, implement the `Run` function to create the protocol:
 
 ## Running the simulation
 
-To simulate your protocol, insert the include-path in `github.com/dedis/cothority/protocols.go`, so that the
-Cothority-framework knows about it.
+To simulate your protocol, update the package import in simulation/protocol.go and simulation/service.go to point to your work.
+
+(the following is out of date)
 
 Now, in `github.com/dedis/cothority/simul/runfiles`, copy an existing simulation run-file, such as `simul/runfiles/test_channels.toml`. Adjust the Simulation-name and change the parameters to your liking. You can run it like any other simulation now:
 
