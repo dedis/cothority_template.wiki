@@ -3,8 +3,8 @@
 Onet is a library for simulating and deploying decentralized and distributed
 cryptographic protocols. It is used by the cothority-project and other, private projects.
 
-[Onet official repository](https://github.com/dedis/onet)
-[Cothority official repository](https://github.com/dedis/cothority)
+* [Onet official repository](https://github.com/dedis/onet)
+* [Cothority official repository](https://github.com/dedis/cothority)
 
 ## Terminology
 
