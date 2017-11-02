@@ -18,7 +18,6 @@ Privacy preserving, decentralized, distributed, blockchain-related, and lots of 
   * [[TemplateProtocol]] - what is in a protocol and how to simulate it
   * [[TemplateSimulation]] - how to run the protocol on different platforms 
   * [[TemplateService]] - the basics of a service
-* [[NewRepository]] - explanation how to use github to start your new app
 * [[CoSiExample]] shows you how the ideas of a paper have been implemented
 * [[Coding|https://github.com/dedis/Coding]] technical aspects of programming in Cothority
 * [[Intercepting messages]] how to test a protocol by intercepting and eventually dropping messages
