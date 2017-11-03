@@ -1,13 +1,14 @@
-
 ## Example: the template app
 
 The template app is a good starting point to enter the details
 of the library.
 
+We will look at the app, which is a client that talks to the server. Then we'll see how to start the server and interact with it. The protocol running inside the server is discussed in [[TemplateProtocol]]. Finally we will see how to use the test.sh script to run integration testing.
+
 ### The app
 
 First look at the `app.go` file in the base-directory of `cothority_template`. 
-It defines a command-line interface that accepts a debug level. There are two 
+It defines a command-line interface that accepts a debug level. In this example, there are two 
 commands:
 
 * `time` - measures the time needed to contact all nodes in a tree
@@ -16,11 +17,10 @@ commands:
 Both commands take as an argument the group-definition file that defines which nodes
 to contact.
 
-We use [Cli](https://github.com/urfave/cli) to define the different commands. 
+We use [the urfave/cli package](https://godoc.org/gopkg.in/urfave/cli.v1) to define the different commands. 
 In this template, a standard-flag of `-d` is added that takes a debug-level 
 to change the output of our app during debugging. If you need more commands, 
-you can simply add more of the `Name`/`Action`. More options are available on
-the https://github.com/urfave/cli github.
+you can simply add more of the `Name`/`Action`. More options are available from the CLI package, see the GoDoc documentation on it, linked above.
 
 ```go
 func main() {
@@ -60,6 +60,9 @@ func cmdTime(c *cli.Context) error {
 }
 ```
 
+Here, we make a new client and use it to execute the "Clock" method in the server.
+
+A cothority server has one or more services loaded into it at compile time via package import. In this case, we'll be compiling the server to include our one service, with the Clock and Count methods in it.
 
 ### The service
 
@@ -68,11 +71,11 @@ are two files: `service.go` that defines the service and `api.go` that provides 
 API to be used by the client.
 
 We now look at the `service.go` file.
+
 When creating a service we must register it in the Onet library in the `init`
 function by giving it a name and an instantiation function. Note that we can
 also define and register structs for messages sent through the network.
-When the node is started (by the `cothority` app, remember ?) it will
-automatically launch the service.
+When the node is started it will automatically launch the service.
 
 ```go
 // Name is the name to refer to the Template service from another
