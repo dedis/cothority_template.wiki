@@ -12,12 +12,12 @@ Our documentation is split in three parts:
 
 Privacy preserving, decentralized, distributed, blockchain-related, and lots of other buzzwords are covered with our Cothority-framework. Different projects are done using our framework in EPFL and other Universities. Here is some overview of what you can do and what not.
 
-* Tutorial - a tutorial for protocols, services and apps in ONet, taking cothority_template as an example. Read through these in order.
+* Tutorial - a tutorial for protocols, services and apps in ONet, taking cothority_template as an example. Read through these in order. **Note:** Everywhere you see the word "template", you should imagine that you'll be substituting in your own application name when you are ready to fork this repository and start your project!
   * [[ONet principles]] - the main principles of ONet
   * [[TemplateApp]] - how to create an app for your service
-  * [[TemplateProtocol]] - what is in a protocol and how to simulate it
-  * [[TemplateSimulation]] - how to run the protocol on different platforms 
   * [[TemplateService]] - the basics of a service
+  * [[TemplateProtocol]] - what is in a protocol
+  * [[TemplateSimulation]] - how to run the protocol on different platforms 
 * [[CoSiExample]] shows you how the ideas of a paper have been implemented
 * [[Coding|https://github.com/dedis/Coding]] technical aspects of programming in Cothority
 * [[Intercepting messages]] how to test a protocol by intercepting and eventually dropping messages
