@@ -1,0 +1,3 @@
+The pieces.xml file was made with https://www.draw.io
+
+pieces.png was exported from the image editor and checked in to the wiki.
