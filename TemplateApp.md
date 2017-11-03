@@ -4,6 +4,8 @@ The template app is a good starting point to learn how to add a service into a c
 
 We will look at the app, which is a client that talks to the server (one conode). Then we'll see how to start the server and interact with it. The protocol running inside the server is discussed in [[TemplateProtocol]]. Finally we will see how to use the test.sh script to do integration testing.
 
+[[pieces.png]]
+
 ### The app
 
 First look at the `app.go` file in the base-directory of `cothority_template`. 
