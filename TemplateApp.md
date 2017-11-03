@@ -1,9 +1,8 @@
 ## Example: the template app
 
-The template app is a good starting point to enter the details
-of the library.
+The template app is a good starting point to learn how to add a service into a conode, and then talk to it.
 
-We will look at the app, which is a client that talks to the server. Then we'll see how to start the server and interact with it. The protocol running inside the server is discussed in [[TemplateProtocol]]. Finally we will see how to use the test.sh script to run integration testing.
+We will look at the app, which is a client that talks to the server (one conode). Then we'll see how to start the server and interact with it. The protocol running inside the server is discussed in [[TemplateProtocol]]. Finally we will see how to use the test.sh script to do integration testing.
 
 ### The app
 
@@ -64,110 +63,7 @@ Here, we make a new client and use it to execute the "Clock" method in the serve
 
 A cothority server has one or more services loaded into it at compile time via package import. In this case, we'll be compiling the server to include our one service, with the Clock and Count methods in it.
 
-### The service
-
-The code of the time service is located in the `services` folder. There
-are two files: `service.go` that defines the service and `api.go` that provides an
-API to be used by the client.
-
-We now look at the `service.go` file.
-
-When creating a service we must register it in the Onet library in the `init`
-function by giving it a name and an instantiation function. Note that we can
-also define and register structs for messages sent through the network.
-When the node is started it will automatically launch the service.
-
-```go
-// Name is the name to refer to the Template service from another
-// package.
-const Name = "Template"
-
-func init() {
-	onet.RegisterNewService(Name, newService)
-}
-
-// Service is our template-service
-type Service struct {
-	// We need to embed the ServiceProcessor, so that incoming messages
-	// are correctly handled.
-	*onet.ServiceProcessor
-	path string
-	// Count holds the number of calls to 'ClockRequest'
-	Count int
-}
-```
-
-The instantiation function `newService` creates an instance of the `Service`
-struct. It contains a ServiceProcessor which is the Onet component that handles
-incoming messages, and registers the messages of type `ClockRequest` and
-`CountRequest` which are handled in the homonym function by returning the time spent
-and counter using helper function from the Onet.
-
-```go
-// ClockRequest starts a template-protocol and returns the run-time.
-func (s *Service) ClockRequest(req *ClockRequest) (network.Body, onet.ClientError) {
-	s.Count++
-	tree := req.Roster.GenerateBinaryTree()
-	pi, err := s.CreateProtocolOnet(template.Name, tree)
-	if err != nil {
-		return nil, onet.NewClientError(err)
-	}
-	start := time.Now()
-	pi.Start()
-	resp := &ClockResponse{
-		Children: <-pi.(*template.ProtocolTemplate).ChildCount,
-	}
-	resp.Time = time.Now().Sub(start).Seconds()
-	return resp, nil
-}
-
-// CountRequest returns the number of instantiations of the protocol.
-func (s *Service) CountRequest(req *CountRequest) (network.Body, onet.ClientError) {
-	return &CountResponse{s.Count}, nil
-}
-
-// newTemplate receives the context and a path where it can write its
-// configuration, if desired. As we don't know when the service will exit,
-// we need to save the configuration on our own from time to time.
-func newService(c *onet.Context, path string) onet.Service {
-	s := &Service{
-		ServiceProcessor: onet.NewServiceProcessor(c),
-		path:             path,
-	}
-	if err := s.RegisterHandlers(s.ClockRequest, s.CountRequest); err != nil {
-		log.ErrFatal(err, "Couldn't register messages")
-	}
-	return s
-}
-```
-
-The `api.go` file simply provides functions to the client app to communicate
-with the Cothority nodes. It does not use any of the code from the template service
-but uses the Onet library helpers.
-
-One important thing to note is the fact that usually the API will be called
-from a binary that is different from the service. So the API does not have
-direct access to the service-variables, but only through the `SendProtobuf`
-method from Onet:
-
-```
-// Clock will return the time in seconds it took to run the protocol.
-func (c *Client) Clock(r *onet.Roster) (*ClockResponse, onet.ClientError) {
-	dst := r.RandomServerIdentity()
-	log.Lvl4("Sending message to", dst)
-	reply := &CountResponse{}
-	err := c.SendProtobuf(dst, &ClockRequest{r}, reply)
-	if err != nil {
-		return time.Duration(0), err
-	}
-	return reply, nil
-}
-```
-
-This api-handler takes a random-identity from the given roster (which is a list
-of server-identities), then sends a `ClockRequest` to it. The reply is given as
-an argument to `SendProtobuf`, so that it can be correctly unmarshaled by Onet
-and returned.
+For more information about how a service is written, see [[TemplateService]].
 
 ### Running it
 
