@@ -69,24 +69,19 @@ For more information about how a service is written, see [[TemplateService]].
 
 ### Running it
 
+If you just try to build the app with "go build" and then run it with "./app time", you will find
+that you still need to give the group-file as an argument.
+
 The easiest way to run the status app is to use the `test.sh` script. This script
 takes care of incorporating our service and protocol into a `cothority`-skeleton
 so that it will be run and can be contacted from the outside.
 
-To see how this works, uncomment the `#STATICDIR=test` and run `./test.sh`
-once. This will create a directory `test`. Type the following to change into that
-directory and see its contents:
+To see how this works, run `./test.sh -nt` (-nt: "no temp directory").
+This will create a directory called `build`.
 
-```
-cd test
-ls
-```
-
-You see that the `test.sh`-script created a `cothority`-binary that can be run
+In the build directory, you will see that the `test.sh`-script created a `conode`-binary that can be run
 to offer the service we just wrote. For simulations, three conodes are
-defined in `co1`, `co2`, `co3` and their respective definition in `co1/config.toml`
-and the usable `co1/group.toml`-file. The `test.sh`-script automatically generates
-a `group.toml` containing the first two conodes. It looks something like:
+defined in `co1`, `co2`, `co3` and their respective definition in `coX/public.toml`. The `test.sh` script automatically generates `public.toml` containing the first two conodes. It looks something like:
 
 ```
 [[servers]]
@@ -103,54 +98,45 @@ The public keys will differ in your case. If you want to run the cothorities
 manually, you will have to give the correct configuration, like:
 
 ```
-./cothority -c co1/config.toml -d 3
+./conode -c co1/private.toml -d 3
 ```
 
-Here `-d 3` is added for debugging-output. In a second window, run
+Here `-d 3` specifies additional debugging-output. In a second window, run:
 
 ```
-./cothority -c co2/config.toml -d 3
+./conode -c co2/private.toml -d 3
 ```
 
 To run a request, in a third window, type:
 
 ```
-./cothority_template time group.toml
+./app -d 3 time public.toml
 ```
 
-And it will output the time needed to contact all nodes.
+The `app` client executable starts, chooses one of the servers from public.toml, contacts it and requests it to run the Clock method. In response, the service in the conode generates a n-ary tree with 2 children per node covering the entire roster. It starts the protocol running on that tree. The protocol in our case floods a message down to each child, and every child replies with either 1 (leaf node) or the count of the replies it gets. Eventually the answer arrives at the originating conode, and it is returned to the client, along with the amount of time it took.
+
+Voila!
 
 ### The test
 
 As we do pre-test-driven development in DEDIS, we propose you start with writing the
 integration-test in a bash-file that reflects what you really want to do with the app.
 
-The beginning of the file holds definitions of variables, for testing out we propose
-you uncomment the following one to:
+The `test.sh` script will build your app and conode (with your services and protocols included) every time you run it. If you want it to use a cached copy from the previous build, give it the `-nt` argument. If you want to force a build, give it the `-b` argument.
 
-```
-STATICDIR=test
-```
-
-This will create the app in a directory `test` and allow for changing the bash-
-file without having to recompile. Looking at `test.sh`, you see the `main`-function:
+Looking at `test.sh`, you see the `main`-function:
 
 ```
 main(){
     startTest
-    build
-    test Build
-    test Time
+    buildConode
     test Count
+    test Time
     stopTest
 }
 ```
 
-The most important lines here are the `test .*`-lines that indicate what tests
-to run. `test Build` first sets up the environment, then calls the function 
-`testBuild` and finally cleans up - mostly killing the `cothority`- and app-binary.
-If the app needs setup- and configuration-steps, those should be tested first,
-then the actual function.
+The most important lines here are the `test .*`-lines that indicate what tests to run. `test Time` will run the cleanup function from libtest.sh, and then call the local function called `testTime`.
 
 Here is a good place to think about your app and reflect how a user should interact
 with it. If it is difficult to write this integration-test for your app, probably
@@ -161,17 +147,17 @@ Let's look at the `testTime`-function:
 ```
 testTime(){
     testFail runTmpl time
-    testOK runTmpl time group.toml
-    testGrep Time runTmpl main group.toml
+    testOK runTmpl time public.toml
+    testGrep Time runTmpl time public.toml
 }
 ```
 
 First we check that the app fails when asked to report the `time` without a
-group.toml-file. `testFail` runs the command and checks that the exit-code is
-different from `0`. In BASH-language, an exit-code of `0` is `success`, which is
-different behaviour than in C, where `0` often means `false`.
+`public.toml` file. `testFail` runs the command and checks that the exit-code is
+different from `0`. In bash, an exit-code of `0` is `success`, which is
+different behavior than in C, where `0` often means `false`.
 
-Then we check that the app runs when given a group.toml-file using `testOK`. 
+Then we check that the app runs when given a `public.toml` file using `testOK`. 
 
 Finally we check that the binary returns a `Time`-string when asked about the
 time.
