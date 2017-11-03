@@ -1,36 +1,74 @@
 # Simulation
 
-TODO: rewrite this with regard to the new simulations.
+After you know that a new service and protocol work at all (unit testing and integration testing have passed) then you might want to know how that software will behave in larger networks of 10's, 100's or 1000's of nodes. This is the job of the simulation system.
 
-In the `cothority/simul`-directory there is a simulation-setup that allows you to run simulations on different platforms. The available platforms are:
+References:
+* The README.md: https://github.com/dedis/onet/blob/master/simul/README.md
+* The interface you need to implement: https://godoc.org/github.com/dedis/onet#Simulation
 
-- Localhost - run with up to 100 nodes on your own computer (depending on the power of the PC)
-- Mininet - add network delay and bandwidth restriction, running on remote PCs (about 300 nodes per PC)
-- Deterlab - for the moment the most powerful platform for running simulations, up to 1'000 nodes per PC, running on 32PCs = 32'000 nodes, with network delay and bandwidth restriction
+## Running it
 
-Tu run a simulation, `cd` into the simul-directory and type:
+The simulation example is in the directory `simulation`. It demonstrates how to write simulation drivers and configurations for simulating the behavior of the protocol alone (files protocol.go and protocol.toml) or for simulating a client talking to a service (files service.go and service.toml). Of course, in our case we know that this example service always starts one instance of the example protocol, so the `TemplateService` will be exercising the protocol as well.
 
-```
-go run simul.go -platform localhost runfiles/test_cosimul.toml
-```
+You can build the simulator executable with "go build". If you try to run it with no options (`./simulator`), it asks for a simulation to run. You must give it one or more toml files on the commandline.
 
-The `-platform localhost` is the default platform and can be left out. The file `test_cosimul.toml` has the following content:
+The protocol.toml file has:
 
 ```
-Simulation = "CoSimul"
-Servers = 16
-Bf = 2
+Simulation = "TemplateProtocol"
+Servers = 8
+Bf = 4
 Rounds = 10
 CloseWait = 6000
 
 Depth
-4
-5
-6
-7
-8
-9
-10
-11
-12
+1
+2
 ```
+
+When you run `./simulation protocol.toml` this is what you get:
+
+```
+$ ./simulation protocol.toml 
+1 : (                        simul.startBuild:  54) - Deploying to localhost
+1 : (           platform.(*Localhost).Cleanup:  92) - Nothing to clean up
+1 : (             platform.(*Localhost).Start: 161) - Starting 8 applications of simulation TemplateProtocol
+1 : (                       platform.Simulate: 117) - Started counting children with timeout of 1000
+1 : (                       platform.Simulate: 121) - Found all 5 children
+1 : (                       platform.Simulate: 139) - Starting new node TemplateProtocol
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 0
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 1
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 2
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 3
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 4
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 5
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 6
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 7
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 8
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 9
+1 : (           platform.(*Localhost).Cleanup:  92) - Nothing to clean up
+1 : (             platform.(*Localhost).Start: 161) - Starting 8 applications of simulation TemplateProtocol
+1 : (                       platform.Simulate: 117) - Started counting children with timeout of 1000
+1 : (                       platform.Simulate: 121) - Found all 21 children
+1 : (                       platform.Simulate: 139) - Starting new node TemplateProtocol
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 0
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 1
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 2
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 3
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 4
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 5
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 6
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 7
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 8
+1 : (          main.(*SimulationProtocol).Run:  83) - Starting round 9
+```
+
+This shows that it started 8 conodes (they, however, just running inside of goroutines; you will not see them as separate processes in a `ps -ef` listing). This is set from "Servers = 8" in the protocol.toml file.
+
+There are two runs, once for depth = 1 and once for depth = 3. For depth = 1, and branching factor 4, there are 5 nodes expected (1 root + 4 children = 5). Once all of the 10 rounds are finished, the conodes are shut down. The simulation continues for depth = 3, with 1 + 4 + 4*4 = 21 children expected. Because 21 children > 8 conodes, some of the conodes will be hosting 3 children.
+
+You could add the `-debug 3` argument and get much, much more debug output from each conode showing what it is seeing and doing.
+
+## Running simulations with "go test"
+
+The simul_test.go file shows that simulations can be launched from within standard Go tests. This would make it possible to have different tests that use different toml files in order to test different sizes of networks, etc.
