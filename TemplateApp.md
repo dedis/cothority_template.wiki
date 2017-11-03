@@ -1,64 +1,8 @@
 
 ## Example: the template app
 
-The template app is very simple and is a good starting point to enter the details
+The template app is a good starting point to enter the details
 of the library.
-
-### The test
-
-As we do pre-test-driven development in DEDIS, we propose you start with writing the
-integration-test in a bash-file that reflects what you really want to do with the app.
-
-The beginning of the file holds definitions of variables, for testing out we propose
-you uncomment the following one to:
-
-```
-STATICDIR=test
-```
-
-This will create the app in a directory `test` and allow for changing the bash-
-file without having to recompile. Looking at `test.sh`, you see the `main`-function:
-
-```
-main(){
-    startTest
-    build
-    test Build
-    test Time
-    test Count
-    stopTest
-}
-```
-
-The most important lines here are the `test .*`-lines that indicate what tests
-to run. `test Build` first sets up the environment, then calls the function 
-`testBuild` and finally cleans up - mostly killing the `cothority`- and app-binary.
-If the app needs setup- and configuration-steps, those should be tested first,
-then the actual function.
-
-Here is a good place to think about your app and reflect how a user should interact
-with it. If it is difficult to write this integration-test for your app, probably
-a user will also have difficulties with your app. So keep it simple and clear!
-
-Let's look at the `testTime`-function:
-
-```
-testTime(){
-    testFail runTmpl time
-    testOK runTmpl time group.toml
-    testGrep Time runTmpl main group.toml
-}
-```
-
-First we check that the app fails when asked to report the `time` without a
-group.toml-file. `testFail` runs the command and checks that the exit-code is
-different from `0`. In BASH-language, an exit-code of `0` is `success`, which is
-different behaviour than in C, where `0` often means `false`.
-
-Then we check that the app runs when given a group.toml-file using `testOK`. 
-
-Finally we check that the binary returns a `Time`-string when asked about the
-time.
 
 ### The app
 
@@ -275,6 +219,62 @@ To run a request, in a third window, type:
 
 And it will output the time needed to contact all nodes.
 
-# Copyright notice
+### The test
+
+As we do pre-test-driven development in DEDIS, we propose you start with writing the
+integration-test in a bash-file that reflects what you really want to do with the app.
+
+The beginning of the file holds definitions of variables, for testing out we propose
+you uncomment the following one to:
+
+```
+STATICDIR=test
+```
+
+This will create the app in a directory `test` and allow for changing the bash-
+file without having to recompile. Looking at `test.sh`, you see the `main`-function:
+
+```
+main(){
+    startTest
+    build
+    test Build
+    test Time
+    test Count
+    stopTest
+}
+```
+
+The most important lines here are the `test .*`-lines that indicate what tests
+to run. `test Build` first sets up the environment, then calls the function 
+`testBuild` and finally cleans up - mostly killing the `cothority`- and app-binary.
+If the app needs setup- and configuration-steps, those should be tested first,
+then the actual function.
+
+Here is a good place to think about your app and reflect how a user should interact
+with it. If it is difficult to write this integration-test for your app, probably
+a user will also have difficulties with your app. So keep it simple and clear!
+
+Let's look at the `testTime`-function:
+
+```
+testTime(){
+    testFail runTmpl time
+    testOK runTmpl time group.toml
+    testGrep Time runTmpl main group.toml
+}
+```
+
+First we check that the app fails when asked to report the `time` without a
+group.toml-file. `testFail` runs the command and checks that the exit-code is
+different from `0`. In BASH-language, an exit-code of `0` is `success`, which is
+different behaviour than in C, where `0` often means `false`.
+
+Then we check that the app runs when given a group.toml-file using `testOK`. 
+
+Finally we check that the binary returns a `Time`-string when asked about the
+time.
+
+# Acknowledgement
 
 This text is based on a first version written by Matthieu Girod - thank you very much!
